@@ -1,0 +1,149 @@
+name: TouchOS v2.1.BG — Build UF2
+
+on:
+  push:
+    paths:
+      - '**.zip'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      project_dir: ${{ steps.unpack.outputs.project_dir }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack TouchOS source archive
+        id: unpack
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          archive="$(find . -maxdepth 2 -type f -iname 'TouchOS-v2.1.BG.zip' -print -quit)"
+          if [ -z "$archive" ]; then
+            echo "::error::Не найден TouchOS-v2.1.BG.zip в корне репозитория."
+            echo "Загрузи ZIP-архив проекта в корень репозитория."
+            exit 1
+          fi
+
+          mkdir -p extracted
+          unzip -q "$archive" -d extracted
+
+          project_file="$(find extracted -type f -name CMakeLists.txt -print -quit)"
+          if [ -z "$project_file" ]; then
+            echo "::error::В архиве не найден CMakeLists.txt."
+            exit 1
+          fi
+
+          project_dir="$(dirname "$project_file")"
+          echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
+          echo "Проект найден: $project_dir"
+
+      - name: Upload extracted source
+        uses: actions/upload-artifact@v4
+        with:
+          name: touchos-source-unpacked
+          path: extracted/
+
+  checks:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download extracted source
+        uses: actions/download-artifact@v4
+        with:
+          name: touchos-source-unpacked
+          path: extracted
+
+      - name: Locate project directory
+        id: project
+        shell: bash
+        run: |
+          project_file="$(find extracted -type f -name CMakeLists.txt -print -quit)"
+          test -n "$project_file"
+          echo "dir=$(dirname "$project_file")" >> "$GITHUB_OUTPUT"
+
+      - name: Install host-test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake
+          python3 -m pip install --user pillow numpy
+
+      - name: Run project checks
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          set -e
+          ./sim/build.sh
+          ./sim/test_logic_main.sh
+          ./sim/test_storage.sh
+          ./sim/check_pico.sh
+          ./build/fat_test format build/demo.img
+          python3 tools/make_demo_fs.py build/demo.img
+          mkdir -p out
+          ./build/sim out build/demo.img
+          ./build/sim fuzz 2 build/demo.img
+
+  firmware:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download extracted source
+        uses: actions/download-artifact@v4
+        with:
+          name: touchos-source-unpacked
+          path: extracted
+
+      - name: Locate project directory
+        id: project
+        shell: bash
+        run: |
+          project_file="$(find extracted -type f -name CMakeLists.txt -print -quit)"
+          test -n "$project_file"
+          echo "dir=$(dirname "$project_file")" >> "$GITHUB_OUTPUT"
+
+      - name: Install ARM toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential
+
+      - name: Install Pico SDK 2.1.1 and TinyUSB
+        run: |
+          git clone --depth 1 --branch 2.1.1 https://github.com/raspberrypi/pico-sdk "$HOME/pico-sdk"
+          git -C "$HOME/pico-sdk" submodule update --init --depth 1 lib/tinyusb
+
+      - name: Build RP2040 firmware
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          set -euo pipefail
+          export PICO_SDK_PATH="$HOME/pico-sdk"
+          cmake -B build-fw -S .
+          cmake --build build-fw --parallel "$(nproc)"
+          arm-none-eabi-size build-fw/touchos.elf
+
+      - name: Check firmware size
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          size="$(stat -c %s build-fw/touchos.bin)"
+          echo "Firmware size: $size bytes"
+          test "$size" -lt 1000000
+
+      - name: Upload UF2 firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: TouchOS-v2.1.BG-UF2
+          path: |
+            ${{ steps.project.outputs.dir }}/build-fw/touchos.uf2
+            ${{ steps.project.outputs.dir }}/build-fw/touchos.elf
+            ${{ steps.project.outputs.dir }}/build-fw/touchos.bin
+          if-no-files-found: error
+
