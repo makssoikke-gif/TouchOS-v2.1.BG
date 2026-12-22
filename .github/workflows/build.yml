@@ -85,10 +85,10 @@ jobs:
         working-directory: ${{ steps.project.outputs.dir }}
         run: |
           set -e
-          ./sim/build.sh
-          ./sim/test_logic_main.sh
-          ./sim/test_storage.sh
-          ./sim/check_pico.sh
+          sh sim/build.sh
+          sh sim/test_logic_main.sh
+          sh sim/test_storage.sh
+          sh sim/check_pico.sh
           ./build/fat_test format build/demo.img
           python3 tools/make_demo_fs.py build/demo.img
           mkdir -p out
