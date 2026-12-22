@@ -42,8 +42,9 @@ jobs:
           fi
 
           project_dir="$(dirname "$project_file")"
+          gzip -dc native-app-runtime.patch.gz | patch --batch --forward -p1 -d extracted
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
-          echo "Проект найден: $project_dir"
+          echo "Проект найден и Native Apps patch применён: $project_dir"
 
       - name: Upload extracted source
         uses: actions/upload-artifact@v4
@@ -129,6 +130,8 @@ jobs:
           cmake -B build-fw -S .
           cmake --build build-fw --parallel "$(nproc)"
           arm-none-eabi-size build-fw/touchos.elf
+          sh sdk/build_app.sh sdk/examples/hello/main.c build-fw/Hello.app
+          test -s build-fw/Hello.app
 
       - name: Check firmware size
         working-directory: ${{ steps.project.outputs.dir }}
@@ -145,5 +148,12 @@ jobs:
             ${{ steps.project.outputs.dir }}/build-fw/touchos.uf2
             ${{ steps.project.outputs.dir }}/build-fw/touchos.elf
             ${{ steps.project.outputs.dir }}/build-fw/touchos.bin
+          if-no-files-found: error
+
+      - name: Upload example native app
+        uses: actions/upload-artifact@v4
+        with:
+          name: TouchOS-Hello-app
+          path: ${{ steps.project.outputs.dir }}/build-fw/Hello.app
           if-no-files-found: error
 
