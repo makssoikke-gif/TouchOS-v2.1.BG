@@ -143,7 +143,7 @@
 +++ b/TouchOS-v2.1.BG/Apps/README.TXT
 @@ -14,3 +14,7 @@
 -ABI version: 1
--Maximum app image: 32768 bytes
+-Maximum app image: 8192 bytes
 -Per-app state: 512 bytes
 +ABI version: 1
 +Maximum app image: 8192 bytes
