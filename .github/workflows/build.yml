@@ -7,6 +7,7 @@ on:
       - '.github/workflows/build.yml'
       - 'native-app-runtime-memory.patch'
       - 'native-app-runtime-files.patch'
+      - 'native-video-runtime.patch.gz'
       - 'native-app-runtime*.patch.gz'
   workflow_dispatch:
 
@@ -49,6 +50,7 @@ jobs:
           gzip -dc native-app-runtime-fix.patch.gz | patch --batch --forward -p1 -d extracted
           patch --batch --forward -p1 -d extracted < native-app-runtime-memory.patch
           patch --batch --forward -p1 -d extracted < native-app-runtime-files.patch
+          gzip -dc native-video-runtime.patch.gz | patch --batch --forward -p1 -d extracted
           echo "Native Apps ABI v1 overlay applied"
           chmod +x "$project_dir"/sim/*.sh "$project_dir"/sdk/build_app.sh
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
@@ -83,7 +85,7 @@ jobs:
       - name: Install host-test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake
+          sudo apt-get install -y build-essential cmake ffmpeg
           python3 -m pip install --user pillow numpy
 
       - name: Run project checks
@@ -99,6 +101,9 @@ jobs:
           mkdir -p out
           ./build/sim out build/demo.img
           ./build/sim fuzz 2 build/demo.img
+          ffmpeg -hide_banner -loglevel error -f lavfi -i color=c=red:s=426x240:r=30 -t 1 -c:v mpeg4 -pix_fmt yuv420p -an build/tvid-test.mp4 -y
+          python3 tools/make_tvid.py build/tvid-test.mp4 build/tvid-test.tvid
+          python3 -c 'import pathlib,struct; p=pathlib.Path("build/tvid-test.tvid"); d=p.read_bytes(); m,v,f,n,t=struct.unpack_from("<4sHHII",d); assert (m,v,f,n,t)==(b"TVID",1,30,30,16); [((o,z),None) for o,z in (struct.unpack_from("<II",d,t+i*8) for i in range(n)) if o>=t+n*8 and z>=4 and d[o:o+2]==b"\\xff\\xd8" and d[o+z-2:o+z]==b"\\xff\\xd9"]'
 
   firmware:
     needs: prepare
@@ -142,6 +147,8 @@ jobs:
           test -s build-fw/Hello.app
           sh sdk/build_app.sh sdk/examples/storage/main.c build-fw/Storage.app
           test -s build-fw/Storage.app
+          sh sdk/build_app.sh sdk/examples/video/main.c build-fw/VideoPlayer.app
+          test -s build-fw/VideoPlayer.app
 
       - name: Check firmware size
         working-directory: ${{ steps.project.outputs.dir }}
@@ -163,9 +170,10 @@ jobs:
       - name: Upload example native app
         uses: actions/upload-artifact@v4
         with:
-          name: TouchOS-Hello-app
+          name: TouchOS-native-apps
           path: |
             ${{ steps.project.outputs.dir }}/build-fw/Hello.app
             ${{ steps.project.outputs.dir }}/build-fw/Storage.app
+            ${{ steps.project.outputs.dir }}/build-fw/VideoPlayer.app
           if-no-files-found: error
 
