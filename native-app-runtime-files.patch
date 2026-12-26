@@ -134,7 +134,7 @@
 --- a/TouchOS-v2.1.BG/sdk/README.md
 +++ b/TouchOS-v2.1.BG/sdk/README.md
 @@ -22,1 +22,4 @@
--offset. The current loader accepts images up to 32 KiB.
+-offset. The current loader accepts images up to 8 KiB.
 +offset. The current loader accepts images up to 8 KiB. The API also exposes
 +basic file access inside `Apps`: one open handle at a time, read/seek existing
 +files, or create a new 8.3 filename and append to it. Files cannot yet be
