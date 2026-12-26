@@ -141,7 +141,7 @@
 +overwritten or deleted through the app API. Close write handles to commit data.
 --- a/TouchOS-v2.1.BG/Apps/README.TXT
 +++ b/TouchOS-v2.1.BG/Apps/README.TXT
-@@ -12,3 +12,7 @@
+@@ -14,3 +14,7 @@
 -ABI version: 1
 -Maximum app image: 32768 bytes
 -Per-app state: 512 bytes
