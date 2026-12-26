@@ -182,3 +182,42 @@
 +        if (!fat_find("Apps", "test.txt", &found) || found.size != 6) die("Apps find");
 +        fat_file_t af; char app_data[6];
 +        if (!fat_open(&found, &af) || fat_read(&af, app_data, 6) != 6 || memcmp(app_data, "native", 6)) die("Apps read");
+
+--- /dev/null
++++ b/TouchOS-v2.1.BG/sdk/examples/storage/main.c
+@@ -0,0 +1,35 @@
++#include "touchos_app.h"
++#include <stdint.h>
++
++typedef struct {
++    uint8_t done;
++    char message[64];
++} storage_state_t;
++
++void touchos_app_frame(const touchos_api_t *api, void *state,
++                       const touchos_input_t *input, float dt_seconds)
++{
++    storage_state_t *s = (storage_state_t *)state;
++    (void)dt_seconds;
++
++    if (!s->done && input->tap) {
++        static const char sample[] = "TouchOS native app storage works.\r\n";
++        if (api->file_create("APPDATA.TXT")) {
++            api->file_write(sample, sizeof(sample) - 1);
++            api->file_close();
++        }
++        if (api->file_open_read("APPDATA.TXT")) {
++            int32_t n = api->file_read(s->message, sizeof(s->message) - 1);
++            if (n < 0) n = 0;
++            s->message[n] = 0;
++            api->file_close();
++        } else {
++            s->message[0] = 0;
++        }
++        s->done = 1;
++    }
++
++    api->clear(0x0000);
++    api->text(10, 20, "Storage example", 2, 0xFFFF);
++    api->text(10, 58, s->done ? s->message : "Tap to write and read", 1, 0x07E0);
++}
