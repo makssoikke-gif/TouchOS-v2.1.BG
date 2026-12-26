@@ -1,0 +1,20 @@
+--- a/TouchOS-v2.1.BG/sdk/examples/video/main.c
++++ b/TouchOS-v2.1.BG/sdk/examples/video/main.c
+@@ -79,7 +79,7 @@
+     }
+     uint32_t first = s->scroll;
+     for (uint32_t row = 0; row < 4 && first + row < s->list_count; row++) {
+-        char full[64] = {0}, nm[24] = {0}; uint32_t sz = 0;
++        char full[64], nm[24]; uint32_t sz = 0;
+         if (!a->file_list("Video", "tvid", (int32_t)(first + row), full, sizeof full, &sz)) continue;
+         copy_name(nm, full, 21);
+         int y = 58 + (int)row * 34;
+@@ -148,7 +148,7 @@
+         if (in->tap) {
+             uint32_t row = (uint32_t)((in->y - 58) / 34);
+             if (in->y >= 58 && in->y < 194 && in->x >= 20 && in->x < 220 && s->scroll + row < s->list_count) {
+-                char nm[64] = {0}; uint32_t sz = 0;
++                char nm[64]; uint32_t sz = 0;
+                 if (api->file_list("Video", "tvid", (int32_t)(s->scroll + row), nm, sizeof nm, &sz)) {
+                     copy_name(s->name, nm, sizeof s->name);
+                     if (!open_video(api, s, s->name)) { s->opened = 0; s->mode = MODE_LIST; }

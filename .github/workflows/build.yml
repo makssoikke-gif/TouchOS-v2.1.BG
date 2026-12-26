@@ -10,6 +10,7 @@ on:
       - 'native-video-api.patch.gz'
       - 'native-video-jpeg.patch.gz'
       - 'native-video-app.patch.gz'
+      - 'native-video-app-fix.patch'
       - 'native-app-runtime*.patch.gz'
   workflow_dispatch:
 
@@ -55,6 +56,7 @@ jobs:
           gzip -dc native-video-api.patch.gz | patch --batch --forward -p1 -d extracted
           gzip -dc native-video-jpeg.patch.gz | patch --batch --forward -p1 -d extracted
           gzip -dc native-video-app.patch.gz | patch --batch --forward -p1 -d extracted
+          patch --batch --forward -p1 -d extracted < native-video-app-fix.patch
           echo "Native Apps ABI v1 overlay applied"
           chmod +x "$project_dir"/sim/*.sh "$project_dir"/sdk/build_app.sh
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
