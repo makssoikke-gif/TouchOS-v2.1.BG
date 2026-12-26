@@ -103,7 +103,17 @@ jobs:
           ./build/sim fuzz 2 build/demo.img
           ffmpeg -hide_banner -loglevel error -f lavfi -i color=c=red:s=426x240:r=30 -t 1 -c:v mpeg4 -pix_fmt yuv420p -an build/tvid-test.mp4 -y
           python3 tools/make_tvid.py build/tvid-test.mp4 build/tvid-test.tvid
-          python3 -c 'import pathlib,struct; p=pathlib.Path("build/tvid-test.tvid"); d=p.read_bytes(); m,v,f,n,t=struct.unpack_from("<4sHHII",d); assert (m,v,f,n,t)==(b"TVID",1,30,30,16); [((o,z),None) for o,z in (struct.unpack_from("<II",d,t+i*8) for i in range(n)) if o>=t+n*8 and z>=4 and d[o:o+2]==b"\\xff\\xd8" and d[o+z-2:o+z]==b"\\xff\\xd9"]'
+          python3 - <<'PY'
+          import pathlib, struct
+          d = pathlib.Path("build/tvid-test.tvid").read_bytes()
+          magic, version, fps, count, table = struct.unpack_from("<4sHHII", d)
+          assert (magic, version, fps, count, table) == (b"TVID", 1, 30, 30, 16)
+          for i in range(count):
+              off, size = struct.unpack_from("<II", d, table + i * 8)
+              assert off >= table + count * 8 and size >= 4 and off + size <= len(d)
+              assert d[off:off+2] == bytes((255, 216))
+              assert d[off+size-2:off+size] == bytes((255, 217))
+          PY
 
   firmware:
     needs: prepare
