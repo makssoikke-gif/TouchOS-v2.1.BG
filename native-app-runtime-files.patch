@@ -164,3 +164,15 @@
 +them; overwrite and delete are not exposed. File calls fail while USB owns the
 +volume. Audio, Bluetooth and background tasks are not exposed. Apps return
 +to the launcher through the existing long-press gesture.
+
+--- a/TouchOS-v2.1.BG/sim/fat_test.c
++++ b/TouchOS-v2.1.BG/sim/fat_test.c
+@@ -1,1 +1,7 @@
+-if (fat_list("Apps", e, FAT_LIST_MAX, NULL) != 0) die("apps");
++ if (fat_list("Apps", e, FAT_LIST_MAX, NULL) != 0) die("apps");
++        fat_wfile_t aw;
++        if (!fat_create("Apps", "TEST.TXT", &aw) || !fat_append(&aw, "native", 6) || !fat_close(&aw)) die("Apps write");
++        fat_entry_t found;
++        if (!fat_find("Apps", "test.txt", &found) || found.size != 6) die("Apps find");
++        fat_file_t af; char app_data[6];
++        if (!fat_open(&found, &af) || fat_read(&af, app_data, 6) != 6 || memcmp(app_data, "native", 6)) die("Apps read");
