@@ -1,57 +1,36 @@
 --- a/TouchOS-v2.1.BG/src/app_myapps.c
 +++ b/TouchOS-v2.1.BG/src/app_myapps.c
-@@ -7,7 +7,7 @@
+@@ -1 +1 @@
 -#define APP_MAX_IMAGE 32768u
 +#define APP_MAX_IMAGE 8192u
- #define APP_MAGIC 0x50504154u /* "TAPP" little-endian */
- #define APP_FORMAT_VERSION 1u
 --- a/TouchOS-v2.1.BG/sdk/make_app.py
 +++ b/TouchOS-v2.1.BG/sdk/make_app.py
-@@ -5,7 +5,7 @@
- MAGIC = b"TAPP"
- VERSION = 1
- HEADER = struct.Struct("<4sHHIII")
+@@ -1 +1 @@
 -MAX_IMAGE = 32768
 +MAX_IMAGE = 8192
 --- a/TouchOS-v2.1.BG/sdk/README.md
 +++ b/TouchOS-v2.1.BG/sdk/README.md
-@@ -22,7 +22,7 @@
- The `.app` container is a 20-byte little-endian TAPP v1 header followed by
- a Thumb image. `make_app.py` packages a linked ELF and records the entry
+@@ -1 +1 @@
 -offset. The current loader accepts images up to 32 KiB.
 +offset. The current loader accepts images up to 8 KiB.
 --- a/TouchOS-v2.1.BG/Apps/README.TXT
 +++ b/TouchOS-v2.1.BG/Apps/README.TXT
-@@ -12,5 +12,5 @@
- 
- ABI version: 1
+@@ -1 +1 @@
 -Maximum app image: 32768 bytes
 +Maximum app image: 8192 bytes
- Per-app state: 512 bytes
 --- a/TouchOS-v2.1.BG/docs/NATIVE_APP_RUNTIME.md
 +++ b/TouchOS-v2.1.BG/docs/NATIVE_APP_RUNTIME.md
-@@ -5,7 +5,7 @@
- - The FAT formatter creates `Apps`; older FAT volumes get the directory
-   created lazily without formatting or deleting existing files.
- - TAPP v1 containers are validated (size, version, entry offset and FNV-1a).
+@@ -1 +1 @@
 -- A validated Thumb image (maximum 32 KiB) is copied to an aligned static
 +- A validated Thumb image (maximum 8 KiB) is copied to an aligned static
-   SRAM buffer and called once per OS frame.
-@@ -21,7 +21,7 @@
- 
- ## Memory and performance
- 
+@@ -1 +1 @@
 -The loader uses a fixed 32 KiB SRAM image buffer and a 512-byte state block.
 +The loader uses a fixed 8 KiB SRAM image buffer and a 512-byte state block.
- No heap allocation occurs while running an app. Normal launcher and built-in
- apps do not execute loader code; the only permanent runtime cost is the
- reserved SRAM and a final launcher entry. Native callbacks run in the normal
 --- a/TouchOS-v2.1.BG/sim/sim_main.c
 +++ b/TouchOS-v2.1.BG/sim/sim_main.c
-@@ -229,7 +229,7 @@
-     tap(120, 178); frames(2); check(sim_mirror_state(), "Flip display toggles the mirror on");
-     int rot0 = os_cfg()->imu_rot;
+@@ -1 +1 @@
 -    drag(120, 180, 120, 60, 10); frames(30); shot("16_settings_bottom");
--    tap(120, 60); frames(2); check(os_cfg()->imu_rot == ((rot0 + 1) & 3), "Tilt rotation steps by 90 degrees"); shot("16_settings_tilt");
 +    drag(120, 160, 120, 80, 10); frames(30); shot("16_settings_bottom");
+@@ -1 +1 @@
+-    tap(120, 60); frames(2); check(os_cfg()->imu_rot == ((rot0 + 1) & 3), "Tilt rotation steps by 90 degrees"); shot("16_settings_tilt");
 +    tap(120, 80); frames(2); check(os_cfg()->imu_rot == ((rot0 + 1) & 3), "Tilt rotation steps by 90 degrees"); shot("16_settings_tilt");
