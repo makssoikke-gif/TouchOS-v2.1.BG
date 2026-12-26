@@ -6,6 +6,7 @@ on:
       - '**.zip'
       - '.github/workflows/build.yml'
       - 'native-app-runtime-memory.patch'
+      - 'native-app-runtime-files.patch'
       - 'native-app-runtime*.patch.gz'
   workflow_dispatch:
 
@@ -47,6 +48,7 @@ jobs:
           gzip -dc native-app-runtime.patch.gz | patch --batch --forward -p1 -d extracted
           gzip -dc native-app-runtime-fix.patch.gz | patch --batch --forward -p1 -d extracted
           patch --batch --forward -p1 -d extracted < native-app-runtime-memory.patch
+          patch --batch --forward -p1 -d extracted < native-app-runtime-files.patch
           echo "Native Apps ABI v1 overlay applied"
           chmod +x "$project_dir"/sim/*.sh "$project_dir"/sdk/build_app.sh
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"

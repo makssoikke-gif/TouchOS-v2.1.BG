@@ -109,7 +109,7 @@
 +    if (app_writer_open && fat_session() == FAT_OK && fat_close(&app_writer)) app_writer_open = false;
 --- a/TouchOS-v2.1.BG/src/app_myapps.c
 +++ b/TouchOS-v2.1.BG/src/app_myapps.c
-@@ -123,2 +123,4 @@
+@@ -108,2 +108,4 @@
 -    running = false; app_entry = NULL;
 -}
 +    running = false; app_entry = NULL;
