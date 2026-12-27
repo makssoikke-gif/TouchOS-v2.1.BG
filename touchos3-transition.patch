@@ -50,18 +50,16 @@
              keep_awake = false; forced_bl = -1;
              if (cur_app->enter) cur_app->enter();
              return;
-@@ -419,6 +421,7 @@
+@@ -418,5 +420,6 @@
+     if (cur_app && cur_app->leave) cur_app->leave();
      cur_app = NULL;
-     launcher_wallpaper_valid = false;
-     launcher_wallpaper_attempted = false;
 +    transition_frames = 3;
      keep_awake = false; forced_bl = -1;
  }
  
-@@ -450,6 +453,7 @@
+@@ -452,4 +455,5 @@
+     cfg.wallpaper_enabled = cfg.wallpaper_enabled ? 1 : 0;
      os_apply_settings();
-     launcher_wallpaper_valid = false;
-     launcher_wallpaper_attempted = false;
 +    transition_frames = 0;
      rng_state ^= hal_ms() * 2654435761u + 1u;
      last_ms = last_activity_ms = hal_ms();
@@ -78,4 +76,3 @@
 +    }
      hal_present();
  
-     /* frame pacing: ~30 fps */
