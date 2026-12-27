@@ -48,7 +48,7 @@ jobs:
           mkdir -p extracted
           unzip -q "$archive" -d extracted
 
-          project_file="$(find extracted -type f -name CMakeLists.txt -print -quit)"
+          project_file="$(find extracted -type f -path '*/src/os.c' -print -quit | sed 's#/src/os.c$#/CMakeLists.txt#')"
           if [ -z "$project_file" ]; then
             echo "::error::В архиве не найден CMakeLists.txt."
             exit 1
@@ -93,7 +93,7 @@ jobs:
         id: project
         shell: bash
         run: |
-          project_file="$(find extracted -type f -name CMakeLists.txt -print -quit)"
+          project_file="$(find extracted -type f -path '*/src/os.c' -print -quit | sed 's#/src/os.c$#/CMakeLists.txt#')"
           test -n "$project_file"
           echo "dir=$(dirname "$project_file")" >> "$GITHUB_OUTPUT"
 
@@ -146,7 +146,7 @@ jobs:
         id: project
         shell: bash
         run: |
-          project_file="$(find extracted -type f -name CMakeLists.txt -print -quit)"
+          project_file="$(find extracted -type f -path '*/src/os.c' -print -quit | sed 's#/src/os.c$#/CMakeLists.txt#')"
           test -n "$project_file"
           echo "dir=$(dirname "$project_file")" >> "$GITHUB_OUTPUT"
 
@@ -219,7 +219,7 @@ jobs:
         id: project
         shell: bash
         run: |
-          project_file="$(find extracted -type f -name CMakeLists.txt -print -quit)"
+          project_file="$(find extracted -type f -path '*/src/os.c' -print -quit | sed 's#/src/os.c$#/CMakeLists.txt#')"
           test -n "$project_file"
           echo "dir=$(dirname "$project_file")" >> "$GITHUB_OUTPUT"
 
