@@ -1,0 +1,81 @@
+--- a/src/gfx.c
++++ b/src/gfx.c
+@@ -18,6 +18,21 @@
+ void gfx_clear(uint16_t c)
+ {
+     hal_fb_clear_parallel(c);
++}
++
++typedef struct { uint16_t *pixels; int count; uint8_t strength; } dim_job_t;
++static void dim_half(void *arg)
++{
++    dim_job_t *j = (dim_job_t *)arg;
++    for (int i = 0; i < j->count; ++i) j->pixels[i] = gfx_mix(C_BLACK, j->pixels[i], j->strength);
++}
++
++void gfx_dim(uint8_t strength)
++{
++    if (!strength) return;
++    dim_job_t job = { &FB[(SCR_W * SCR_H) / 2], (SCR_W * SCR_H) / 2, strength };
++    hal_core1_run(dim_half, &job);
++    for (int i = 0; i < (SCR_W * SCR_H) / 2; ++i) FB[i] = gfx_mix(C_BLACK, FB[i], strength);
+ }
+ 
+ void gfx_px(int x, int y, uint16_t c)
+--- a/src/gfx.h
++++ b/src/gfx.h
+@@ -28,6 +28,7 @@
+ uint16_t gfx_mix(uint16_t fg, uint16_t bg, uint8_t alpha);   /* alpha = weight of fg, 0..255 */
+ 
+ void gfx_clear(uint16_t c);
++void gfx_dim(uint8_t strength); /* blend the framebuffer toward black, 0..255 */
+ void gfx_px(int x, int y, uint16_t c);
+ uint16_t gfx_get(int x, int y);
+ void gfx_hline(int x, int y, int w, uint16_t c);
+--- a/src/os.c
++++ b/src/os.c
+@@ -226,6 +226,7 @@
+ }
+ 
+ static const app_t *cur_app;      /* NULL = launcher */
++static uint8_t transition_frames;
+ static bool keep_awake;
+ static int forced_bl = -1;
+ 
+@@ -294,6 +295,7 @@
+     if (in->tap) {
+         if (ui_in_circle(in->x, in->y, CX, CY, 58)) {
+             cur_app = apps[lau_index];
++            transition_frames = 3;
+             keep_awake = false; forced_bl = -1;
+             if (cur_app->enter) cur_app->enter();
+             return;
+@@ -419,6 +421,7 @@
+     cur_app = NULL;
+     launcher_wallpaper_valid = false;
+     launcher_wallpaper_attempted = false;
++    transition_frames = 3;
+     keep_awake = false; forced_bl = -1;
+ }
+ 
+@@ -450,6 +453,7 @@
+     os_apply_settings();
+     launcher_wallpaper_valid = false;
+     launcher_wallpaper_attempted = false;
++    transition_frames = 0;
+     rng_state ^= hal_ms() * 2654435761u + 1u;
+     last_ms = last_activity_ms = hal_ms();
+     gfx_clear(C_BG);
+@@ -508,6 +512,12 @@
+         launcher_frame(in, dt);
+     }
+ 
++    /* Three-frame brightness blend makes app entry/exit feel intentional without a second framebuffer. */
++    if (transition_frames) {
++        static const uint8_t fade[] = { 150, 96, 48 };
++        gfx_dim(fade[3u - transition_frames]);
++        transition_frames--;
++    }
+     hal_present();
+ 
+     /* frame pacing: ~30 fps */
