@@ -14,7 +14,7 @@ on:
       - 'ui-v21x.patch'
       - 'apply_touchos3.py'
       - 'touchos3/**'
-      - 'touchos3-full.patch'
+      - 'touchos3-full.patch.gz.b64'
       - 'tools/lvgl_probe/**'
       - 'docs/TOUCHOS3_FULL.md'
       - 'native-app-runtime*.patch.gz'
@@ -65,7 +65,7 @@ jobs:
           patch --batch --forward -p1 -d extracted < native-video-app-fix.patch
           patch --batch --forward -p1 -d extracted < ui-v21x.patch
           python3 apply_touchos3.py "$project_dir"
-          patch --batch --forward -p1 -d "$project_dir" < touchos3-full.patch
+          base64 -d touchos3-full.patch.gz.b64 | gzip -dc | patch --batch --forward -p1 -d "$project_dir"
           echo "TouchOS 3 full feature overlay applied"
           chmod +x "$project_dir"/sim/*.sh "$project_dir"/sdk/build_app.sh
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
