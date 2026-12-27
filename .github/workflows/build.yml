@@ -23,6 +23,7 @@ on:
       - 'touchos35-compact.patch.gz.b64'
       - 'touchos35-native-ui.patch.gz.b64'
       - 'touchos35-docs.patch.gz.b64'
+      - 'touchos35-round-launcher.patch.gz.b64'
       - 'tools/lvgl_probe/**'
       - 'docs/TOUCHOS3_FULL.md'
       - 'native-app-runtime*.patch.gz'
@@ -82,6 +83,7 @@ jobs:
           base64 -d touchos35-compact.patch.gz.b64 | gzip -dc | patch --batch --forward -p1 -d "$project_dir"
           base64 -d touchos35-native-ui.patch.gz.b64 | gzip -dc | patch --batch --forward -p1 -d "$project_dir"
           base64 -d touchos35-docs.patch.gz.b64 | gzip -dc | patch --batch --forward -p1 -d "$project_dir"
+          base64 -d touchos35-round-launcher.patch.gz.b64 | gzip -dc | patch --batch --forward -p1 -d "$project_dir"
           echo "TouchOS 3 full feature overlay applied"
           chmod +x "$project_dir"/sim/*.sh "$project_dir"/sdk/build_app.sh
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
