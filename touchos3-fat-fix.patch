@@ -1,0 +1,15 @@
+--- a/src/fat.c
++++ b/src/fat.c
+@@ -373,8 +373,10 @@
+     find_file_ctx_t *c = a;
+     if (it->attr & (0x10 | 0x02 | 0x04) || it->name[0] == '.') return true;
+     if (ci_cmp(it->name, c->name) != 0) return true;
+-    strncpy(c->out->name, it->name, FAT_NAME_MAX - 1);
+-    c->out->name[FAT_NAME_MAX - 1] = 0;
++    size_t name_len = strlen(it->name);
++    if (name_len >= FAT_NAME_MAX) name_len = FAT_NAME_MAX - 1;
++    memcpy(c->out->name, it->name, name_len);
++    c->out->name[name_len] = 0;
+     c->out->size = it->size;
+     c->out->cluster = it->cluster;
+     c->found = true;
