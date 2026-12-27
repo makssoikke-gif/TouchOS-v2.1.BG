@@ -16,6 +16,7 @@ on:
       - 'touchos3/**'
       - 'touchos3-full.patch.gz.b64'
       - 'touchos3-lvgl-fix.patch'
+      - 'touchos3-transition.patch'
       - 'tools/lvgl_probe/**'
       - 'docs/TOUCHOS3_FULL.md'
       - 'native-app-runtime*.patch.gz'
@@ -68,6 +69,7 @@ jobs:
           python3 apply_touchos3.py "$project_dir"
           base64 -d touchos3-full.patch.gz.b64 | gzip -dc | patch --batch --forward -p1 -d "$project_dir"
           patch --batch --forward -p1 -d "$project_dir" < touchos3-lvgl-fix.patch
+          patch --batch --forward -p1 -d "$project_dir" < touchos3-transition.patch
           echo "TouchOS 3 full feature overlay applied"
           chmod +x "$project_dir"/sim/*.sh "$project_dir"/sdk/build_app.sh
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
