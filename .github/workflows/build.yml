@@ -19,6 +19,7 @@ on:
       - 'touchos3-transition.patch'
       - 'touchos3-fat-fix.patch'
       - 'touchos35-ui.patch.gz.b64'
+      - 'touchos35-widgets.patch.gz.b64'
       - 'tools/lvgl_probe/**'
       - 'docs/TOUCHOS3_FULL.md'
       - 'native-app-runtime*.patch.gz'
@@ -74,6 +75,7 @@ jobs:
           patch --batch --forward -p1 -d "$project_dir" < touchos3-transition.patch
           patch --batch --forward -p1 -d "$project_dir" < touchos3-fat-fix.patch
           base64 -d touchos35-ui.patch.gz.b64 | gzip -dc | patch --batch --forward -p1 -d "$project_dir"
+          base64 -d touchos35-widgets.patch.gz.b64 | gzip -dc | patch --batch --forward -p1 -d "$project_dir"
           echo "TouchOS 3 full feature overlay applied"
           chmod +x "$project_dir"/sim/*.sh "$project_dir"/sdk/build_app.sh
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
