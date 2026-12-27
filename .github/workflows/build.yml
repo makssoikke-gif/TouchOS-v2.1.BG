@@ -12,7 +12,8 @@ on:
       - 'native-video-app.patch.gz'
       - 'native-video-app-fix.patch'
       - 'ui-v21x.patch'
-      - 'touchos3-foundation.patch.gz.b64'
+      - 'apply_touchos3.py'
+      - 'touchos3/**'
       - 'native-app-runtime*.patch.gz'
   workflow_dispatch:
 
@@ -60,7 +61,7 @@ jobs:
           gzip -dc native-video-app.patch.gz | patch --batch --forward -p1 -d extracted
           patch --batch --forward -p1 -d extracted < native-video-app-fix.patch
           patch --batch --forward -p1 -d extracted < ui-v21x.patch
-          base64 -d touchos3-foundation.patch.gz.b64 | gzip -dc | patch --batch --forward -p1 -d extracted
+          python3 apply_touchos3.py "$project_dir"
           echo "TouchOS 3 dual-core and Themes foundation overlay applied"
           chmod +x "$project_dir"/sim/*.sh "$project_dir"/sdk/build_app.sh
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
