@@ -109,7 +109,7 @@ for rel in ("sim/build.sh", "sim/test_logic_main.sh"):
 p = root / "sim/test_logic.c"
 s = p.read_text(encoding="utf-8")
 old = "    os_init();\n    hal_imu_t d;"
-new = "    os_init();\n    assert(os_app_index(\\"Themes\\") >= 0);\n    os_theme_set(2);\n    assert(os_cfg()->theme_id == 2 && os_theme_bg() != 0);\n    os_theme_set(0);\n    hal_imu_t d;"
+new = "    os_init();\n    assert(os_app_index(\"Themes\") >= 0);\n    os_theme_set(2);\n    assert(os_cfg()->theme_id == 2 && os_theme_bg() != 0);\n    os_theme_set(0);\n    hal_imu_t d;"
 if s.count(old) != 1:
     raise SystemExit("sim/test_logic.c: test insertion point changed")
 p.write_text(s.replace(old, new, 1), encoding="utf-8")
