@@ -88,6 +88,7 @@ jobs:
           base64 -d touchos35-round-launcher.patch.gz.b64 | gzip -dc | patch --batch --forward --fuzz=3 -p1 -d "$project_dir"
           base64 -d touchos35-app-themes.c.xz.b64 | xz -dc > "$project_dir/src/app_themes.c"
           base64 -d touchos35-ui-engine.c.xz.b64 | xz -dc > "$project_dir/src/ui_engine.c"
+          sed -i "s/uint8_t  reserved;/uint8_t  wallpaper_index;/" "$project_dir/src/os.h"
           echo "TouchOS 3 full feature overlay applied"
           chmod +x "$project_dir"/sim/*.sh "$project_dir"/sdk/build_app.sh
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
