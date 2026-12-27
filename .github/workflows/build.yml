@@ -170,6 +170,7 @@ jobs:
           cmake -B build-fw -S .
           cmake --build build-fw --parallel "$(nproc)"
           arm-none-eabi-size build-fw/touchos.elf
+          arm-none-eabi-nm -C -S --size-sort --defined-only build-fw/touchos.elf > build-fw/touchos.symbols.txt
           sh sdk/build_app.sh sdk/examples/hello/main.c build-fw/Hello.app
           test -s build-fw/Hello.app
           sh sdk/build_app.sh sdk/examples/storage/main.c build-fw/Storage.app
@@ -192,6 +193,8 @@ jobs:
             ${{ steps.project.outputs.dir }}/build-fw/touchos.uf2
             ${{ steps.project.outputs.dir }}/build-fw/touchos.elf
             ${{ steps.project.outputs.dir }}/build-fw/touchos.bin
+            ${{ steps.project.outputs.dir }}/build-fw/touchos.map
+            ${{ steps.project.outputs.dir }}/build-fw/touchos.symbols.txt
           if-no-files-found: error
 
       - name: Upload example native app
