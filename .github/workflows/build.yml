@@ -14,6 +14,9 @@ on:
       - 'ui-v21x.patch'
       - 'apply_touchos3.py'
       - 'touchos3/**'
+      - 'touchos3-full.patch'
+      - 'tools/lvgl_probe/**'
+      - 'docs/TOUCHOS3_FULL.md'
       - 'native-app-runtime*.patch.gz'
   workflow_dispatch:
 
@@ -62,7 +65,8 @@ jobs:
           patch --batch --forward -p1 -d extracted < native-video-app-fix.patch
           patch --batch --forward -p1 -d extracted < ui-v21x.patch
           python3 apply_touchos3.py "$project_dir"
-          echo "TouchOS 3 dual-core and Themes foundation overlay applied"
+          patch --batch --forward -p1 -d "$project_dir" < touchos3-full.patch
+          echo "TouchOS 3 full feature overlay applied"
           chmod +x "$project_dir"/sim/*.sh "$project_dir"/sdk/build_app.sh
           echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
           echo "Проект найден и Native Apps patch применён: $project_dir"
@@ -198,3 +202,53 @@ jobs:
             ${{ steps.project.outputs.dir }}/build-fw/VideoPlayer.app
           if-no-files-found: error
 
+
+  lvgl-evaluation:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download extracted source
+        uses: actions/download-artifact@v4
+        with:
+          name: touchos-source-unpacked
+          path: extracted
+
+      - name: Locate project directory
+        id: project
+        shell: bash
+        run: |
+          project_file="$(find extracted -type f -name CMakeLists.txt -print -quit)"
+          test -n "$project_file"
+          echo "dir=$(dirname "$project_file")" >> "$GITHUB_OUTPUT"
+
+      - name: Install ARM toolchain
+        run: sudo apt-get update && sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential
+
+      - name: Install Pico SDK and LVGL 9.2.2
+        run: |
+          git clone --depth 1 --branch 2.1.1 https://github.com/raspberrypi/pico-sdk "$HOME/pico-sdk"
+          git clone --depth 1 --branch v9.2.2 https://github.com/lvgl/lvgl "$HOME/lvgl"
+          cp "${{ steps.project.outputs.dir }}/pico_sdk_import.cmake" "${{ steps.project.outputs.dir }}/tools/lvgl_probe/pico_sdk_import.cmake"
+
+      - name: Build isolated LVGL feasibility probe
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          set -euo pipefail
+          export PICO_SDK_PATH="$HOME/pico-sdk"
+          cmake -S tools/lvgl_probe -B build-lvgl -DLVGL_DIR="$HOME/lvgl"
+          cmake --build build-lvgl --parallel "$(nproc)"
+          arm-none-eabi-size build-lvgl/lvgl_probe.elf | tee build-lvgl/memory-report.txt
+          arm-none-eabi-size -A build-lvgl/lvgl_probe.elf >> build-lvgl/memory-report.txt
+          test -s build-lvgl/lvgl_probe.uf2
+
+      - name: Upload LVGL probe and memory report
+        uses: actions/upload-artifact@v4
+        with:
+          name: TouchOS3-LVGL-Evaluation
+          path: |
+            ${{ steps.project.outputs.dir }}/build-lvgl/lvgl_probe.uf2
+            ${{ steps.project.outputs.dir }}/build-lvgl/lvgl_probe.elf
+            ${{ steps.project.outputs.dir }}/build-lvgl/memory-report.txt
+          if-no-files-found: error
