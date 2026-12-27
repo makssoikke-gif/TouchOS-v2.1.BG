@@ -1,0 +1,62 @@
+--- a/TouchOS-v2.1.BG/src/os.c
++++ b/TouchOS-v2.1.BG/src/os.c
+@@ -175,8 +175,8 @@
+ /* ------------------------------------------------------------------ app table */
+ 
+ static const app_t *const apps[] = {
+-    &app_docs, &app_photos, &app_logger, &app_stopwatch, &app_timer, &app_level, &app_calc, &app_sensors,
+-    &app_flashlight, &app_paint, &app_snake, &app_2048, &app_flap, &app_tilt, &app_settings, &app_myapps,
++    &app_docs, &app_myapps, &app_photos, &app_logger, &app_stopwatch, &app_timer, &app_level, &app_calc, &app_sensors,
++    &app_flashlight, &app_paint, &app_snake, &app_2048, &app_flap, &app_tilt, &app_settings,
+ };
+ #define NAPPS ((int)(sizeof apps / sizeof apps[0]))
+ 
+@@ -198,6 +198,19 @@
+ static int   lau_index;
+ static float lau_pos;
+ 
++/* Compact launcher captions. Keep app_t names unchanged for internal lookup. */
++static const char *launcher_label(const app_t *a, bool russian)
++{
++    const char *name = a->name_en;
++    if (!strcmp(name, "Flashlight")) return russian ? "Свет" : "Light";
++    if (!strcmp(name, "Settings")) return russian ? "Настр." : "Setup";
++    if (!strcmp(name, "My apps")) return russian ? "Прилож." : "Apps";
++    if (!strcmp(name, "Stopwatch")) return russian ? "Секунд." : "Watch";
++    if (!strcmp(name, "Calculator")) return russian ? "Кальк." : "Calc";
++    if (!strcmp(name, "Paint")) return russian ? "Рис." : "Paint";
++    return russian ? a->name_ru : a->name_en;
++}
++
+ static void draw_status(void)
+ {
+     int pct = os_battery_pct();
+@@ -259,7 +272,7 @@
+     }
+ 
+     const app_t *sel = apps[lau_index];
+-    gfx_text_c(CX, 168, cfg.lang ? sel->name_ru : sel->name_en, 2, C_WHITE);
++    gfx_text_c(CX, 168, launcher_label(sel, cfg.lang != 0), 2, C_WHITE);
+ 
+     /* page dots on the bottom arc */
+     for (int i = 0; i < NAPPS; i++) {
+--- a/TouchOS-v2.1.BG/src/app_settings.c
++++ b/TouchOS-v2.1.BG/src/app_settings.c
+@@ -130,7 +130,7 @@
+         case R_FORMAT: lab = conf ? TT("Tap again: ERASE ALL", "Ещё раз: СТЕРЕТЬ ВСЁ") : TT("Format drive", "Форматировать диск"); break;
+         case R_RESET:  lab = conf ? TT("Tap again to confirm", "Нажми ещё раз") : TT("Reset high scores", "Сбросить рекорды"); break;
+         case R_BATCAL: lab = TT("Battery calibration", "Калибровка АКБ"); snprintf(b, sizeof b, "%d%%", c->battery_cal); val = b; vc = C_WHITE; ty = y + 1; break;
+-        case R_BATHYST: lab = TT("Battery % hysteresis", "Гистерезис заряда"); val = c->battery_hysteresis ? TT("On", "Вкл") : TT("Off", "Выкл"); vc = c->battery_hysteresis ? C_GREEN : C_GRAY; break;
++        case R_BATHYST: lab = TT("Batt. hyst.", "Гист. АКБ"); val = c->battery_hysteresis ? TT("On", "Вкл") : TT("Off", "Выкл"); vc = c->battery_hysteresis ? C_GREEN : C_GRAY; break;
+         }
+         if (val) {
+             gfx_text(ROW_X + 10, ty, lab, 1, C_LGRAY, GFX_TRANSPARENT);
+@@ -148,7 +148,7 @@
+     }
+     gfx_fill_rect(0, 0, SCR_W, TOP - 2, C_BG);
+     gfx_fill_rect(0, BOT, SCR_W, SCR_H - BOT, C_BG);
+-    gfx_text_c(CX, 18, TT("Settings", "Настройки"), 2, C_WHITE);
++    gfx_text_c(CX, 18, TT("Setup", "Настр."), 2, C_WHITE);
+     if (note_en) gfx_text_c(CX, 208, TT(note_en, note_ru), 1, C_YELLOW);
+     else gfx_text_c(CX, 208, "TouchOS v2.1.BG", 1, C_GRAY);
+     if (sc.pos > 2) gfx_fill_tri(CX - 5, 52, CX + 5, 52, CX, 47, C_GRAY);
