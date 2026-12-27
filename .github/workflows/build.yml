@@ -231,7 +231,7 @@ jobs:
           echo "dir=$(dirname "$project_file")" >> "$GITHUB_OUTPUT"
 
       - name: Install ARM toolchain
-        run: sudo apt-get update && sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential
+        run: DEBIAN_FRONTEND=noninteractive sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential
 
       - name: Install Pico SDK and LVGL 9.2.2
         run: |
